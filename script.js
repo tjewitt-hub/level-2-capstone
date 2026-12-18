@@ -4,7 +4,7 @@
 
 // 1) CONFIG --------------------------------------------------
 // Paste your deployed Render proxy URL here. NEVER put an API key in this file.
-const PROXY_URL = "https://level-2-capstone.onrender.com"; // <-- CHANGE ME
+const PROXY_URL = "https://proxy-key-11z2.onrender.com/chat"; // <-- CHANGE ME
 
 // 2) BUSINESS DATA (single source of truth) -------------------
 const BUSINESS = {
@@ -193,8 +193,8 @@ function extractReply(data) {
   );
 }
 
-async function sendMessage(text) {
-  const question = text.trim();
+async function sendMessage() {
+  const question = chatInput.value.trim();
   if (!question) return;
 
   addMessage(question, "user");
@@ -209,7 +209,7 @@ async function sendMessage(text) {
       body: JSON.stringify({
         max_tokens: 400,
         system: buildSystemPrompt(),
-        messages: history.slice(-10), // keep the last 10 turns for context
+        message: question, // keep the last 10 turns for context
       }),
     });
 
@@ -222,14 +222,15 @@ async function sendMessage(text) {
     history.push({ role: "assistant", content: reply });
     addMessage(reply, "assistant");
     setLoading(false);
-  } catch (err) {
-    console.error(err);
+  } catch (error) {
+    console.log(error);
     history.pop(); // remove the failed question so history stays valid
     setLoading(false);
     showError("Something went wrong reaching the assistant. Check your connection and try again.");
   }
   chatInput.focus();
 }
+sendBtn.addEventListener("click", sendMessage);
 
 // CHALLENGE H: "Try asking" buttons, and Enter sends too (keydown).
 function renderQuickQuestions() {
